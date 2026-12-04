@@ -16,14 +16,14 @@ P(t)  = Zc * Q(t) + Pc(t)
 dPc/dt = ( Q(t) - (Pc(t) - Pv) / Rp ) / C
 ```
 
-- `Q(t)` — aortic inflow, a half-sine ejection per cardiac cycle sized to the
+- `Q(t)`, aortic inflow, a half-sine ejection per cardiac cycle sized to the
   stroke volume.
-- `Zc` — characteristic impedance of the proximal aorta.
-- `C`  — arterial compliance.
-- `Rp` — peripheral resistance.
-- `Pv` — venous (downstream) pressure.
+- `Zc`, characteristic impedance of the proximal aorta.
+- `C`, arterial compliance.
+- `Rp`, peripheral resistance.
+- `Pv`, venous (downstream) pressure.
 
-Solved with RK4 at 250–500 Hz over 30 cardiac cycles for a converged steady
+Solved with RK4 at 250-500 Hz over 30 cardiac cycles for a converged steady
 state.
 
 ## Results
@@ -31,7 +31,7 @@ state.
 Five-fold grouped cross-validation on 5,000 synthetic cycles (heart-rate bins as
 groups, so folds don't leak).
 
-**Parameter recovery** — the lumped vascular parameters are identifiable from
+**Parameter recovery**, the lumped vascular parameters are identifiable from
 pulse shape:
 
 | Parameter | MAE | % of mean |
@@ -81,8 +81,30 @@ still ~0.6 mmHg; 30 cycles converge below 0.02 mmHg.
 
 The Windkessel model is classical (Frank 1899; Westerhof formulation). The
 contribution here is an open, reproducible **ground-truth generator** and an
-identifiability study of the inverse problem — infrastructure for evaluating
+identifiability study of the inverse problem, infrastructure for evaluating
 cuffless-BP methods, not a new physiological model.
+
+## Why this matters, in plain terms
+
+Blood pressure is normally measured by squeezing an arm with a cuff. A cuffless
+method instead guesses pressure from the shape of the pulse, which is far more
+convenient but much harder to trust.
+
+You cannot test such a guess without knowing the right answer. On real people the
+right answer is itself a cuff reading, which has its own error. This project
+removes that problem by building the physics first: a mathematical model of how
+arteries store and release blood, which produces pulse waves where the pressure is
+known exactly, because we chose it.
+
+With exact answers in hand, you can ask a sharper question. Given just the wave
+shape, can a program recover the underlying artery properties? Here it recovers
+stiffness to about 9 percent and resistance to about 10 percent, which means the
+shape really does carry the information. That is a precondition for any cuffless
+device to work at all.
+
+What it does not do: it does not model a real human artery, and it cannot tell you
+how a real sensor and a real cuff would disagree. Those need real data, which is
+the next project.
 
 ## Limits
 
